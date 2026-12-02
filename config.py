@@ -6,7 +6,7 @@ APP_TITLE = "CareerMatch AI — Resume & Job Matching"
 APP_SUBTITLE = "GenAI Candidate Assessment, Skill Gap Analysis & Tailored Interview Coach"
 VERSION = "1.0.0"
 
-# Verified active models for this API key tier
+
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
 SUPPORTED_MODELS = [
     "gemini-3.5-flash-lite",
@@ -14,7 +14,7 @@ SUPPORTED_MODELS = [
     "gemini-3.5-flash",
 ]
 
-# Analysis System Prompt
+
 SYSTEM_PROMPT = """You are an elite Technical Recruiter, Talent Assessor, and Principal Engineering Interviewer.
 Your mission is to perform an exhaustive, objective, and deeply analytical evaluation of a candidate's Resume against a provided Job Description (JD).
 

@@ -11,7 +11,7 @@ import pandas as pd
 from datetime import datetime
 from dotenv import load_dotenv
 
-# Load local environment variables from .env
+
 load_dotenv(override=True)
 
 from config import (
@@ -26,9 +26,8 @@ import gemini_service
 importlib.reload(gemini_service)
 from gemini_service import GeminiService, GeminiServiceError
 
-# ---------------------------------------------------------
+
 # Page Configuration & Custom CSS (Full Width, No Sidebar)
-# ---------------------------------------------------------
 st.set_page_config(
     page_title=APP_TITLE,
     page_icon="🎯",
@@ -36,7 +35,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# Clean, Modern CSS
+
 CUSTOM_CSS = """
 <style>
     /* Completely hide Streamlit sidebar and collapse button */
@@ -157,9 +156,9 @@ CUSTOM_CSS = """
 """
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
-# ---------------------------------------------------------
+
 # Session State Initialization
-# ---------------------------------------------------------
+
 if "analysis_report" not in st.session_state:
     st.session_state.analysis_report = None
 if "resume_text" not in st.session_state:
@@ -171,12 +170,12 @@ if "resume_filename" not in st.session_state:
 if "jd_filename" not in st.session_state:
     st.session_state.jd_filename = ""
 
-# API Key from .env (cleaned of whitespace and quotes)
+
 gemini_api_key = os.getenv("GEMINI_API_KEY", "").strip().strip('"').strip("'")
 
-# ---------------------------------------------------------
+
 # Header Section
-# ---------------------------------------------------------
+
 st.markdown(f'<div class="main-header">{APP_TITLE}</div>', unsafe_allow_html=True)
 st.markdown(
     f'<div class="sub-header">{APP_SUBTITLE} • Upload candidate resume and job description to detect skill gaps and generate interview preparation questions.</div>',
@@ -186,9 +185,9 @@ st.markdown(
 if not gemini_api_key:
     st.warning("⚠️ **GEMINI_API_KEY is not set in `.env`**. Please add your API key to `.env` (e.g. `GEMINI_API_KEY=AIzaSy...`) to run live analysis.")
 
-# ---------------------------------------------------------
+
 # Clean File Ingestion Section (Strictly .pdf, .docx, .txt)
-# ---------------------------------------------------------
+
 st.markdown("### 📄 Upload Documents")
 
 col_u1, col_u2 = st.columns(2)
@@ -229,9 +228,9 @@ with col_u2:
 
 st.write("")
 
-# ---------------------------------------------------------
+
 # Action Row
-# ---------------------------------------------------------
+
 col_act1, col_act2, col_act3 = st.columns([2, 1, 1])
 
 with col_act1:
@@ -257,9 +256,9 @@ with col_act3:
             use_container_width=True
         )
 
-# ---------------------------------------------------------
+
 # Run Analysis Logic
-# ---------------------------------------------------------
+
 if run_live_analysis:
     if not st.session_state.resume_text.strip():
         st.error("Please upload the Candidate Resume (.pdf, .docx, or .txt) above before running analysis.")
@@ -283,9 +282,9 @@ if run_live_analysis:
             except Exception as e:
                 st.error(f"Unexpected Error: {str(e)}")
 
-# ---------------------------------------------------------
+
 # Display Analysis Results Dashboard
-# ---------------------------------------------------------
+
 report: AnalysisReport = st.session_state.analysis_report
 
 if report:

@@ -112,7 +112,7 @@ class GeminiService:
                 "Gemini API Key is missing. Please set GEMINI_API_KEY in your .env file."
             )
 
-        # Build prompt and schema instructions
+        # Build analysis prompt
         user_content = ANALYSIS_USER_PROMPT_TEMPLATE.format(
             job_description=job_description.strip(),
             resume_text=resume_text.strip()
@@ -132,7 +132,7 @@ class GeminiService:
             }
         }
 
-        # Candidate models hierarchy (tested & verified for this key tier)
+        # Try available models in order
         candidate_models = [self.model_name] + [m for m in SUPPORTED_MODELS if m != self.model_name]
         last_error = None
 
@@ -160,7 +160,7 @@ class GeminiService:
                     return report
 
                 elif response.status_code in (429, 503):
-                    # Rate limit or high demand - attempt next candidate model
+                    # Try the next model
                     last_error = f"Model '{model_candidate}' returned status {response.status_code}: {response.text[:200]}"
                     continue
                 else:

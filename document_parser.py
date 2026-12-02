@@ -30,13 +30,13 @@ class DocumentParser:
         """
         if not text:
             return ""
-        # Remove null characters and non-printable control characters (keep newlines/tabs)
+        # Remove control characters
         text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", text)
-        # Normalize carriage returns
+        # Normalize line endings
         text = text.replace("\r\n", "\n").replace("\r", "\n")
-        # Collapse 3+ consecutive newlines into 2
+        # Collapse extra newlines
         text = re.sub(r"\n{3,}", "\n\n", text)
-        # Collapse multiple inline spaces
+        # Normalize spaces
         text = re.sub(r"[ \t]{2,}", " ", text)
         return text.strip()
 
@@ -55,7 +55,7 @@ class DocumentParser:
             reader = pypdf.PdfReader(stream)
             if reader.is_encrypted:
                 try:
-                    # Attempt empty password decryption
+                    # Try empty password
                     reader.decrypt("")
                 except Exception:
                     raise DocumentParserError("The uploaded PDF is password-protected. Please provide an unencrypted PDF.")
@@ -67,7 +67,7 @@ class DocumentParser:
                     if page_text:
                         extracted_pages.append(page_text)
                 except Exception as page_err:
-                    # Continue extracting other pages even if one fails
+                    # Skip pages that fail extraction
                     continue
 
             full_text = "\n\n".join(extracted_pages)
@@ -101,17 +101,17 @@ class DocumentParser:
             doc = docx.Document(stream)
             content_blocks = []
 
-            # 1. Extract paragraphs
+            #  Extract paragraphs
             for p in doc.paragraphs:
                 text = p.text.strip()
                 if text:
                     content_blocks.append(text)
 
-            # 2. Extract tables (vital for resumes formatted in columnar layout)
+            #  Extract tables 
             for table in doc.tables:
                 for row in table.rows:
                     row_cells = [cell.text.strip() for cell in row.cells if cell.text.strip()]
-                    # Deduplicate adjacent cells if merged
+                    # Remove duplicate merged cells
                     unique_cells = []
                     for c in row_cells:
                         if not unique_cells or c != unique_cells[-1]:
@@ -171,7 +171,7 @@ class DocumentParser:
         ext = os.path.splitext(filename.lower())[1] if filename else ""
 
         extracted_text = ""
-        # Route by extension, with automatic fallback testing
+        # Detect file type
         if ext == ".pdf":
             extracted_text = cls.parse_pdf(file_bytes)
         elif ext == ".docx":
@@ -179,17 +179,17 @@ class DocumentParser:
         elif ext in [".txt", ".md"]:
             extracted_text = cls.parse_txt(file_bytes)
         else:
-            # Fallback heuristic: Try PDF magic bytes (%PDF)
+            # Detect PDF by file signature
             if file_bytes.startswith(b"%PDF"):
                 extracted_text = cls.parse_pdf(file_bytes)
-            # Try DOCX magic bytes (PK zip header)
+            # Detect DOCX by file signature
             elif file_bytes.startswith(b"PK\x03\x04"):
                 try:
                     extracted_text = cls.parse_docx(file_bytes)
                 except Exception:
                     extracted_text = cls.parse_txt(file_bytes)
             else:
-                # Default to text decoding
+                # Try text decoding
                 extracted_text = cls.parse_txt(file_bytes)
 
         word_count = len(extracted_text.split())
